@@ -1,0 +1,62 @@
+{
+  "voice": "Jenny US PRO",
+  "generationSpeed": 1.0,
+  "defaultPlaybackRate": 0.85,
+  "durationSeconds": 781.331,
+  "relaxedDurationSeconds": 919.2129411764706,
+  "chapters": [
+    {
+      "id": "wow-nov14-2026-001",
+      "title": "Bleached Corals Recovered After Touching Healthy Clones",
+      "start": 6.985
+    },
+    {
+      "id": "wow-nov14-2026-002",
+      "title": "A Primate Missing From Scientific Records Was Living Beside People",
+      "start": 85.394
+    },
+    {
+      "id": "wow-nov14-2026-003",
+      "title": "A Samoan Island Is Welcoming Back Nesting Turtles and Young Forest",
+      "start": 163.515
+    },
+    {
+      "id": "wow-nov14-2026-004",
+      "title": "He Pulled One Man From a Pool\u2014Then Discovered Another Below",
+      "start": 240.94
+    },
+    {
+      "id": "wow-nov14-2026-005",
+      "title": "A New Protected Landscape Is Designed Around Thousands of Koalas",
+      "start": 314.021
+    },
+    {
+      "id": "wow-nov14-2026-006",
+      "title": "A Solar-Charged Molecule Released Enough Heat to Boil Water",
+      "start": 397.254
+    },
+    {
+      "id": "wow-nov14-2026-007",
+      "title": "A Tiny Temperature Sensor Harvests Energy From Nearby Wiring",
+      "start": 474.175
+    },
+    {
+      "id": "wow-nov14-2026-008",
+      "title": "A Teen Built an Air Sampler With a Fan and Filter Paper",
+      "start": 552.272
+    },
+    {
+      "id": "wow-nov14-2026-009",
+      "title": "A Man Outside a Corner Store Stopped a Runaway School Bus",
+      "start": 632.601
+    },
+    {
+      "id": "wow-nov14-2026-010",
+      "title": "An Unusual Material May Help Solar Cells Hold Energy Longer",
+      "start": 703.21
+    }
+  ],
+  "segments": 11,
+  "provider": "SpeechGen",
+  "pronunciation": "Introduction: PAIR-ih-koll, IPA \u02c8p\u025b\u0279\u026ak\u0251l. Existing story recordings retained."
+}

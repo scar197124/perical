@@ -63,7 +63,8 @@ function renderReader(story){
     <a class="source" style="display:block;color:inherit;text-decoration:none" href="${esc(story.sourceUrl||'#')}" target="_blank" rel="noopener noreferrer">
       <span class="story-kicker">Read the original story</span>
       <strong style="display:block;color:var(--text);margin-top:5px;word-break:break-word">${esc(story.source||'View original source')} ↗</strong>
-    </a>`;
+    </a>
+    ${(story.additionalSources||[]).map(s=>`<a class="source" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a>`).join('')}`;
 }
 function selectStory(index){selected=index;renderReader(filtered[index]);document.querySelectorAll('.story-btn').forEach((b,i)=>b.classList.toggle('active',i===index));}
 function renderList(){
@@ -213,7 +214,7 @@ const EDITION_CHAPTERS=PAGE==='home'&&window.PERICAL_AUDIO_CHAPTERS?window.PERIC
   const speed=document.querySelector('#narration-speed');
   const status=document.querySelector('#narration-progress');
   const chapterSelect=document.querySelector('#narration-story');
-  const edition=PAGE==='home'?'2026-10-29':'2026-10-20';
+  const edition=audio.closest('.edition-narration')?.dataset.edition||(PAGE==='home'?'2026-10-29':'2026-10-20');
   const positionKey=`perical:edition:${edition}:position`;
   const modeKey=`perical:edition:${edition}:selection`;
   const speedKey='perical:narration:speed';
@@ -226,8 +227,8 @@ const EDITION_CHAPTERS=PAGE==='home'&&window.PERICAL_AUDIO_CHAPTERS?window.PERIC
   let rate=Number(read(speedKey));
   if(![.75,.85,1,1.15].includes(rate))rate=.85;
   speed.value=String(rate);
-  audio.preservesPitch=true;audio.playbackRate=rate;
-  speed.addEventListener('change',()=>{rate=Number(speed.value);audio.playbackRate=rate;write(speedKey,rate);});
+  audio.preservesPitch=true;audio.defaultPlaybackRate=rate;audio.playbackRate=rate;
+  speed.addEventListener('change',()=>{rate=Number(speed.value);audio.defaultPlaybackRate=rate;audio.playbackRate=rate;write(speedKey,rate);});
   const label=document.querySelector('label[for="narration-story"]');
   if(label)label.textContent='Listen to';
   chapterSelect.innerHTML='<option value="full">Full edition</option>'+chapters.map((chapter,index)=>`<option value="${esc(chapter.id)}">${index+1}. ${esc(chapter.title)}</option>`).join('');
@@ -277,3 +278,4 @@ const EDITION_CHAPTERS=PAGE==='home'&&window.PERICAL_AUDIO_CHAPTERS?window.PERIC
     status.textContent=selection==='full'?'Back at the beginning.':'Back at the start of this story.';
   });
 })();
+

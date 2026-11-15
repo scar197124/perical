@@ -1,5 +1,3 @@
-PERICAL — YOUNG PEOPLE, REAL GOOD
-
-15 true recent stories with Jenny narration. Listen to the full edition or any individual story. Previous edition audio is available in Archive.
-
-For local use: python3 -m http.server 8000, then open http://localhost:8000.
+PERICAL — REMARKABLE AND REAL
+November 14 edition, published November 15, 2026.
+Jenny introduction updated to PAIR-ih-koll; existing story and archive recordings retained.
