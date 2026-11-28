@@ -220,7 +220,9 @@ document.querySelectorAll('.edition-narration').forEach(section=>{
   const read=key=>{try{return localStorage.getItem(key);}catch{return null;}};
   const write=(key,value)=>{try{localStorage.setItem(key,String(value));}catch{}};
   const format=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-  const chapters=edition==='2026-11-14'&&window.PERICAL_AUDIO_CHAPTERS?window.PERICAL_AUDIO_CHAPTERS:OCTOBER_20_CHAPTERS;
+  const chapters=edition==='2026-11-27'&&window.PERICLE_NOVEMBER_27_CHAPTERS
+    ?window.PERICLE_NOVEMBER_27_CHAPTERS
+    :edition==='2026-11-14'&&window.PERICAL_AUDIO_CHAPTERS?window.PERICAL_AUDIO_CHAPTERS:OCTOBER_20_CHAPTERS;
   let selection=read(modeKey)||'full';
   if(!chapters.some(c=>c.id===selection))selection='full';
   let rate=Number(read(speedKey));
