@@ -207,13 +207,12 @@ document.addEventListener("play", event => {
 
 // Saved playback preferences stay local to the listener's device.
 const OCTOBER_20_CHAPTERS=[{"id": "good-oct20-001", "title": "A Texas Barber Returned Every Dollar of $128,514 Found at an ATM", "start": 5.99}, {"id": "good-oct20-002", "title": "After a Lightning Emergency, a Couple Celebrates a Future Together", "start": 111.53}, {"id": "good-oct20-003", "title": "A Retired Oregon Couple Receives a New Heating and Cooling System", "start": 219.49}, {"id": "good-oct20-004", "title": "A Teen’s Cycling Project Connects Families With Bikes and Lessons", "start": 324.21}, {"id": "good-oct20-005", "title": "Moviegoers Raise $146,000 for a Longtime Theater Worker", "start": 431.49}, {"id": "good-oct20-006", "title": "Jersey Expands Protection for Its Underwater Habitats", "start": 535.81}, {"id": "good-oct20-007", "title": "Mozambique Gives Mount Mabu a Community Conservation Future", "start": 637.99}, {"id": "good-oct20-008", "title": "American Prairie’s Free-Roaming Bison Herd Passes 1,000", "start": 745.87}, {"id": "good-oct20-009", "title": "Aldabra’s Giant Tortoise Survey Establishes an Encouraging Baseline", "start": 855.95}, {"id": "good-oct20-010", "title": "Three New National Parks Protect Victoria’s Central-West Forests", "start": 967.41}, {"id": "good-oct20-011", "title": "A Saudi Solar Park Becomes a Shelter for Sand Gazelles", "start": 1080.37}, {"id": "good-oct20-012", "title": "Chinese Artists and The Met Collaborate to Study a Historic Mural", "start": 1192.75}, {"id": "good-oct20-013", "title": "Perseverance Sets a New Distance Record on Another World", "start": 1302.75}, {"id": "good-oct20-014", "title": "NASA and JAXA Join Forces to Investigate Mars’ Moons", "start": 1412.07}, {"id": "good-oct20-015", "title": "NASA Invites All Ages to Its Space Apps Challenge", "start": 1521.67}];
-const EDITION_CHAPTERS=PAGE==='home'&&window.PERICAL_AUDIO_CHAPTERS?window.PERICAL_AUDIO_CHAPTERS:OCTOBER_20_CHAPTERS;
-(function setupEditionListening(){
-  const audio=document.querySelector('.edition-narration audio');
+document.querySelectorAll('.edition-narration').forEach(section=>{
+  const audio=section.querySelector('audio');
   if(!audio)return;
-  const speed=document.querySelector('#narration-speed');
-  const status=document.querySelector('#narration-progress');
-  const chapterSelect=document.querySelector('#narration-story');
+  const speed=section.querySelector('[id^="narration-speed"]');
+  const status=section.querySelector('[id^="narration-progress"]');
+  const chapterSelect=section.querySelector('[id^="narration-story"]');
   const edition=audio.closest('.edition-narration')?.dataset.edition||(PAGE==='home'?'2026-10-29':'2026-10-20');
   const positionKey=`perical:edition:${edition}:position`;
   const modeKey=`perical:edition:${edition}:selection`;
@@ -221,7 +220,7 @@ const EDITION_CHAPTERS=PAGE==='home'&&window.PERICAL_AUDIO_CHAPTERS?window.PERIC
   const read=key=>{try{return localStorage.getItem(key);}catch{return null;}};
   const write=(key,value)=>{try{localStorage.setItem(key,String(value));}catch{}};
   const format=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
-  const chapters=EDITION_CHAPTERS;
+  const chapters=edition==='2026-11-14'&&window.PERICAL_AUDIO_CHAPTERS?window.PERICAL_AUDIO_CHAPTERS:OCTOBER_20_CHAPTERS;
   let selection=read(modeKey)||'full';
   if(!chapters.some(c=>c.id===selection))selection='full';
   let rate=Number(read(speedKey));
@@ -229,7 +228,7 @@ const EDITION_CHAPTERS=PAGE==='home'&&window.PERICAL_AUDIO_CHAPTERS?window.PERIC
   speed.value=String(rate);
   audio.preservesPitch=true;audio.defaultPlaybackRate=rate;audio.playbackRate=rate;
   speed.addEventListener('change',()=>{rate=Number(speed.value);audio.defaultPlaybackRate=rate;audio.playbackRate=rate;write(speedKey,rate);});
-  const label=document.querySelector('label[for="narration-story"]');
+  const label=section.querySelector('label[for^="narration-story"]');
   if(label)label.textContent='Listen to';
   chapterSelect.innerHTML='<option value="full">Full edition</option>'+chapters.map((chapter,index)=>`<option value="${esc(chapter.id)}">${index+1}. ${esc(chapter.title)}</option>`).join('');
   chapterSelect.value=selection;
@@ -271,11 +270,10 @@ const EDITION_CHAPTERS=PAGE==='home'&&window.PERICAL_AUDIO_CHAPTERS?window.PERIC
   audio.addEventListener('pause',()=>{save();status.textContent=`Saved at ${format(audio.currentTime)} on this device.`;});
   audio.addEventListener('ended',()=>{write(positionKey,bounds().start);status.textContent=selection==='full'?'Edition complete.':'Story complete.';});
   window.addEventListener('pagehide',save);
-  document.querySelector('#narration-restart').addEventListener('click',()=>{
+  section.querySelector('[id^="narration-restart"]').addEventListener('click',()=>{
     saved=bounds().start;write(positionKey,saved);
     if(audio.readyState>=1){restored=true;audio.currentTime=saved;}
     else{restored=false;audio.preload='metadata';audio.load();}
     status.textContent=selection==='full'?'Back at the beginning.':'Back at the start of this story.';
   });
-})();
-
+});
