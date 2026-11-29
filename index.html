@@ -67,6 +67,14 @@ main > h1{margin-bottom:10px}
 .shelf button[aria-current=true]{color:#ffe0a7}
 .watch-captions{padding:8px 12px;background:#100d0a;border:1px solid #87643c;border-radius:8px}
 .watch-captions .caption{max-width:none;color:var(--ink)}
+@media (max-width:760px) and (orientation:portrait){
+ .watch-captions .caption{
+  block-size:2.7em;
+  overflow-y:auto;
+  overflow-wrap:anywhere;
+  overscroll-behavior-y:contain;
+ }
+}
 .panel:has(#watch:not([hidden])) .copy{padding-block:7px}
 .panel:has(#watch:not([hidden])) .copy > p:last-child{margin:3px 0;font-size:.9rem}
 
