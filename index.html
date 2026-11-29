@@ -67,7 +67,8 @@ main > h1{margin-bottom:10px}
 .shelf button[aria-current=true]{color:#ffe0a7}
 .watch-captions{padding:8px 12px;background:#100d0a;border:1px solid #87643c;border-radius:8px}
 .watch-captions .caption{max-width:none;color:var(--ink)}
-@media (max-width:760px) and (orientation:portrait){
+@media (max-width:760px) and (orientation:portrait),
+       (max-width:1100px) and (max-height:600px) and (orientation:landscape){
  .watch-captions .caption{
   block-size:2.7em;
   overflow-y:auto;
