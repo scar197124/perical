@@ -214,7 +214,8 @@ document.querySelectorAll('.edition-narration').forEach(section=>{
   const status=section.querySelector('[id^="narration-progress"]');
   const chapterSelect=section.querySelector('[id^="narration-story"]');
   const edition=audio.closest('.edition-narration')?.dataset.edition||(PAGE==='home'?'2026-10-29':'2026-10-20');
-  const positionKey=`perical:edition:${edition}:position`;
+  const revision=section.dataset.audioRevision;
+  const positionKey=`perical:edition:${edition}:position${revision?`:${revision}`:''}`;
   const modeKey=`perical:edition:${edition}:selection`;
   const speedKey='perical:narration:speed';
   const read=key=>{try{return localStorage.getItem(key);}catch{return null;}};
@@ -236,7 +237,7 @@ document.querySelectorAll('.edition-narration').forEach(section=>{
   chapterSelect.value=selection;
   const bounds=()=>{
     const i=chapters.findIndex(c=>c.id===selection);
-    return i<0?{start:0,end:audio.duration}:{start:chapters[i].start,end:chapters[i+1]?.start??audio.duration};
+    return i<0?{start:0,end:audio.duration}:{start:chapters[i].start,end:chapters[i].end??chapters[i+1]?.start??audio.duration};
   };
   let saved=Number(read(positionKey))||0;
   let restored=false;
