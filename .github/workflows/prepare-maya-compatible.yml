@@ -1,0 +1,24 @@
+name: Prepare compatible Maya video
+on:
+  push:
+    branches: [fix/maya-video-compatibility]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare a Level 3.1 MP4 without re-encoding
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          source=assets/newsroom/maya-full-edition.mp4
+          output=assets/newsroom/maya-full-edition-compatible.mp4
+          ffmpeg -nostdin -v error -i "$source" -map 0 -c copy -bsf:v h264_metadata=level=3.1 -movflags +faststart "$output"
+          test "$(ffprobe -v error -select_streams v:0 -show_entries stream=level -of csv=p=0 "$output" | head -1)" = 31
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add "$output"
+          git commit -m "Add compatible Maya Watch video"
+          git push origin HEAD:refs/heads/fix/maya-video-compatibility
