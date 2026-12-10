@@ -1060,15 +1060,15 @@ function syncTransport() {
   const status = playbackScope === 'edition' ? 'Full edition' : 'Story ' + (selected + 1) + ' of ' + stories.length;
   byId('pilot-listen-state').textContent = status;
   const watchStatus = byId('pilot-state');
-  watchStatus.textContent = watchMedia.error ? 'The broadcast media could not load.'
-    : playbackScope === 'story' ? status : '';
+  const buffering = !watchMedia.paused && !watchMedia.ended && watchMedia.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
+  watchStatus.textContent = watchMedia.error ? 'The broadcast could not load. Try Play again.'
+    : buffering ? 'Loading the broadcast…' : playbackScope === 'story' ? status : '';
   watchStatus.hidden = !watchStatus.textContent;
   for (const control of [watchBack,watchForward]) control.disabled = !canPlay;
-  watchPlay.disabled = Boolean(watchMedia.error);
-  watchPlay.textContent = watchMedia.paused || watchMedia.ended ? 'Play' : 'Pause';
+  watchPlay.textContent = buffering ? 'Cancel loading' : watchMedia.paused || watchMedia.ended || watchMedia.error ? 'Play' : 'Pause';
   paintPlayer();
 }
-for (const name of ['loadedmetadata','emptied','play','pause','ended','error']) {
+for (const name of ['loadedmetadata','emptied','play','playing','waiting','canplay','pause','ended','error']) {
   onActiveMedia(name,syncTransport);
 }
 function seekBy(seconds) {
@@ -1095,15 +1095,22 @@ onActiveMedia('timeupdate', () => {
 });
 watchBack.addEventListener('click', () => seekBy(-10));
 watchForward.addEventListener('click', () => seekBy(10));
-function playCurrentMedia() {
-  if (watchMedia === videoMedia && !videoMedia.hasAttribute('src')) {
+function prepareWatchVideo() {
+  if (!videoMedia.hasAttribute('src')) {
+    videoMedia.preload = 'metadata';
     videoMedia.src = videoMedia.dataset.src;
   }
+}
+function playCurrentMedia() {
+  if (watchMedia === videoMedia) prepareWatchVideo();
+  if (watchMedia.error) watchMedia.load();
   return watchMedia.play();
 }
 watchPlay.addEventListener('click', () => {
-  if (watchMedia.paused) {
-    playCurrentMedia().catch(() => {
+  if (watchMedia.paused || watchMedia.ended || watchMedia.error) {
+    const media = watchMedia;
+    playCurrentMedia().catch(error => {
+      if (media !== watchMedia || error.name === 'AbortError') return;
       syncTransport();
       const watchStatus = byId('pilot-state');
       watchStatus.textContent = 'Playback could not start. Try Play again.';
@@ -1120,6 +1127,7 @@ function setMode(mode) {
   activeMode = mode;
   if (switchPlayer || mode === 'read') watchMedia.pause();
   watchMedia = nextMedia;
+  if (mode === 'watch') prepareWatchVideo();
   document.querySelector('.workspace').dataset.mode = mode;
   if (switchPlayer) {
     if (watchMedia.readyState > 0) {
@@ -1265,11 +1273,10 @@ new ResizeObserver(() => {
 }).observe(panel);
 pilotListenPlayer.append(listenMedia);
 listenMedia.controls = true;
-setMode('watch');
-showStory(0);
 const initialRoute = new URLSearchParams(window.pericleRoute.search);
 const initialMode = initialRoute.get('mode');
-if (['watch','listen','read'].includes(initialMode)) setMode(initialMode);
+setMode(['watch','listen','read'].includes(initialMode) ? initialMode : 'watch');
+showStory(0);
 const linkedStory = stories.findIndex(story => story.id === initialRoute.get('story'));
 if (linkedStory >= 0) selectStory(linkedStory);
 
