@@ -1071,6 +1071,12 @@ function syncTransport() {
 for (const name of ['loadedmetadata','emptied','play','playing','waiting','canplay','pause','ended','error']) {
   onActiveMedia(name,syncTransport);
 }
+videoMedia.addEventListener('ended', () => {
+  if (activeMode !== 'watch' || playbackScope !== 'edition') return;
+  pendingStart = null;
+  videoMedia.load();
+  showStory(0);
+});
 function seekBy(seconds) {
   if (!Number.isFinite(watchMedia.duration)) return;
   watchMedia.currentTime = Math.max(playbackStart(),Math.min(playbackEnd(),watchMedia.currentTime + seconds));
