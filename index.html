@@ -611,7 +611,7 @@ body[data-page="archive"] > .page {
 }
 </style>
 <div id="watch" aria-label="Perical studio">
-  <div class="watch-stage"><img id="maya-poster" class="studio" src="assets/newsroom/standby-color-bars.png" width="1672" height="941" alt="Pericle standby screen with TV color bars"><video id="maya-motion" class="studio" playsinline preload="none" poster="assets/newsroom/standby-color-bars.png" aria-label="Maya Chen presents the full edition" data-src="assets/newsroom/maya-full-edition.mp4"></video><p id="watch-caption" hidden><span></span></p></div>
+  <div class="watch-stage"><img id="maya-poster" class="studio" src="assets/newsroom/standby-color-bars.png" width="1672" height="941" alt="Pericle standby screen with TV color bars"><video id="maya-motion" class="studio" playsinline preload="none" poster="assets/newsroom/standby-color-bars.png" aria-label="Maya Chen presents the full edition" data-src="assets/newsroom/maya-full-edition-compatible.mp4"></video><p id="watch-caption" hidden><span></span></p></div>
   <audio id="watch-media" preload="none" aria-label="Maya reads the full edition" src="assets/newsroom/maya-full-edition.mp3" hidden></audio>
   <style id="high-contrast-seek-bar">
 #watch .media-scrub{color:#ffecca;gap:9px}
@@ -1060,7 +1060,7 @@ function syncTransport() {
   const status = playbackScope === 'edition' ? 'Full edition' : 'Story ' + (selected + 1) + ' of ' + stories.length;
   byId('pilot-listen-state').textContent = status;
   const watchStatus = byId('pilot-state');
-  const buffering = !watchMedia.paused && !watchMedia.ended && watchMedia.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
+  const buffering = !watchMedia.error && !watchMedia.paused && !watchMedia.ended && watchMedia.readyState < HTMLMediaElement.HAVE_FUTURE_DATA;
   watchStatus.textContent = watchMedia.error ? 'The broadcast could not load. Try Play again.'
     : buffering ? 'Loading the broadcast…' : playbackScope === 'story' ? status : '';
   watchStatus.hidden = !watchStatus.textContent;
@@ -1111,6 +1111,7 @@ watchPlay.addEventListener('click', () => {
     const media = watchMedia;
     playCurrentMedia().catch(error => {
       if (media !== watchMedia || error.name === 'AbortError') return;
+      media.pause();
       syncTransport();
       const watchStatus = byId('pilot-state');
       watchStatus.textContent = 'Playback could not start. Try Play again.';
