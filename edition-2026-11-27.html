@@ -196,7 +196,7 @@ video.studio{background:#100d0a;object-fit:contain}
 .site-header .header-controls{padding:5px 6px}
 main.shell{padding-block:5px 0}
 main > .section-label{margin-block-end:2px}
-main > h1{margin-block-end:6px}
+main > h1{margin-block-end:0;padding-block-end:8px;border-bottom:2px solid var(--gold)}
 .workspace:not(:has(#listen:not([hidden]))){gap:1px;background:var(--line)}
 .newsroom-frame .workspace{border-radius:0 0 13px 13px}
 .newsroom-frame .workspace:has(#listen:not([hidden])){border:0;box-shadow:none}
@@ -549,6 +549,10 @@ body[data-page="archive"] > .page {
 @media(max-width:760px){
   .workspace[data-mode="watch"] #studio-transcript{block-size:clamp(16rem,48dvh,27rem)}
 }
+@media(orientation:landscape){
+  .workspace[data-mode="watch"]:has(#watch:not([hidden])) > .shelf{block-size:var(--studio-height,420px);max-block-size:none;align-self:start}
+  .workspace[data-mode="watch"] #studio-transcript{min-block-size:0;overflow-y:auto;scroll-padding-block:3.25rem 1.25rem}
+}
 #studio-transcript .transcript-word[aria-current="true"]{
   color:#251809;background:#ffdf9c;border-radius:3px;
   box-shadow:0 0 0 2px #ffdf9c;
@@ -629,8 +633,8 @@ body[data-page="archive"] > .page {
 }
 </style>
 <div id="watch" aria-label="Perical studio">
-  <div class="watch-stage"><img id="maya-poster" class="studio" src="assets/newsroom/standby-color-bars.png" width="1672" height="941" alt="Pericle standby screen with TV color bars"><video id="maya-motion" class="studio" playsinline preload="none" poster="assets/newsroom/standby-color-bars.png" aria-label="Jenny presents the full edition" data-src="assets/newsroom/jenny-full-edition.mp4?v=illustrated"></video><p id="watch-caption" hidden><span></span></p></div>
-  <audio id="watch-media" preload="none" aria-label="Jenny reads the full edition" src="assets/newsroom/jenny-edition-audio.m4a" hidden></audio>
+  <div class="watch-stage"><img id="maya-poster" class="studio" src="assets/newsroom/standby-color-bars.png" width="1672" height="941" alt="Pericle standby screen with TV color bars"><video id="maya-motion" class="studio" playsinline preload="none" poster="assets/newsroom/standby-color-bars.png" aria-label="Jenny presents the full edition" data-src="https://scar197124.github.io/perical/assets/newsroom/jenny-full-edition.mp4"></video><p id="watch-caption" hidden><span></span></p><button type="button" id="full-exit" aria-label="Exit full view">Exit</button></div>
+  <audio id="watch-media" preload="none" aria-label="Jenny reads the full edition" src="https://scar197124.github.io/perical/assets/newsroom/jenny-edition-audio.m4a" hidden></audio>
   <style id="high-contrast-seek-bar">
 #watch .media-scrub{color:#ffecca;gap:9px}
 #watch #watch-time{font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -722,6 +726,25 @@ body[data-page="archive"] > .page {
 </script>
 
 <style id="player-control-lighting">
+#full-exit{display:none}
+@media(orientation:landscape){
+  #watch:not(:fullscreen,.watch-expanded){position:relative;overflow:hidden}
+  #watch:not(:fullscreen,.watch-expanded) .presenter{
+    position:absolute;z-index:10;inset:auto 0 0;width:100%;max-width:none;margin:0;max-height:82%;overflow-y:auto;
+    opacity:0;visibility:hidden;pointer-events:none;transform:translateY(12px);
+    transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s;background:linear-gradient(transparent,#17110cf5 18%,#17110cf8)
+  }
+  #watch:not(:fullscreen,.watch-expanded).controls-visible .presenter,
+  #watch:not(:fullscreen,.watch-expanded):focus-within .presenter{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
+}
+#watch:is(:fullscreen,.watch-expanded){background:#000}
+#watch:is(:fullscreen,.watch-expanded) .watch-stage{width:min(100vw,177.7778dvh);height:min(100dvh,56.25vw);max-width:100vw;max-height:100dvh}
+#watch:is(:fullscreen,.watch-expanded) .presenter{display:none!important}
+#watch:is(:fullscreen,.watch-expanded) #watch-caption{bottom:max(4%,env(safe-area-inset-bottom))}
+#watch:is(:fullscreen,.watch-expanded) #full-exit{
+  position:absolute;z-index:12;display:block;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));
+  min-width:48px;min-height:44px;padding:7px 11px;border:1px solid #f0c982;border-radius:999px;background:#090705c9;color:#fff3d7;font-weight:750
+}
 #watch:not(:fullscreen,.watch-expanded) .presenter {
   background: linear-gradient(180deg, #31251a, #231911);
   border: 1px solid #bc935d;
@@ -1247,6 +1270,27 @@ cc.addEventListener('click', () => {
 for (const event of ['timeupdate','seeked','loadedmetadata','play','pause','ended']) onActiveMedia(event,paintPlayer);
 phoneCaptions.addEventListener('change',paintPlayer);
 const fullButton = byId('watch-full');
+const fullExitButton = byId('full-exit');
+const stage = videoMedia.closest('.watch-stage');
+let landscapeControlsTimer = 0;
+function landscapeOverlayActive() {
+  return matchMedia('(orientation:landscape)').matches && document.fullscreenElement !== watch && !watch.classList.contains('watch-expanded');
+}
+function revealLandscapeControls() {
+  if (!landscapeOverlayActive()) return;
+  watch.classList.add('controls-visible');
+  clearTimeout(landscapeControlsTimer);
+  landscapeControlsTimer = setTimeout(() => {
+    if (!watch.matches(':focus-within')) watch.classList.remove('controls-visible');
+  },3500);
+}
+function settleLandscapeControls() {
+  clearTimeout(landscapeControlsTimer);
+  if (landscapeOverlayActive()) {
+    watch.classList.toggle('controls-visible',watchMedia.paused);
+    if (!watchMedia.paused) revealLandscapeControls();
+  } else watch.classList.remove('controls-visible');
+}
 const background = [...document.querySelectorAll('.site-header,.shelf,.panel > .copy')];
 function updateFullView() {
   const fallback = watch.classList.contains('watch-expanded');
@@ -1273,6 +1317,13 @@ fullButton.addEventListener('click', async () => {
   watch.classList.add('watch-expanded');
   updateFullView();
 });
+fullExitButton.addEventListener('click', closeFullView);
+stage.addEventListener('pointerdown',revealLandscapeControls);
+watch.addEventListener('pointermove',revealLandscapeControls);
+watch.addEventListener('focusin',revealLandscapeControls);
+onActiveMedia('play',settleLandscapeControls);
+onActiveMedia('pause',settleLandscapeControls);
+addEventListener('orientationchange',() => setTimeout(settleLandscapeControls,100));
 document.addEventListener('fullscreenchange',updateFullView);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && watch.classList.contains('watch-expanded')) {
@@ -1288,9 +1339,13 @@ document.querySelectorAll('[data-open-read]').forEach(button => button.addEventL
 
 const workspace = document.querySelector('.workspace');
 const panel = document.querySelector('.panel');
-new ResizeObserver(() => {
-  workspace.style.setProperty('--studio-height', panel.getBoundingClientRect().height + 'px');
-}).observe(panel);
+const syncStudioHeight = () => {
+  const reference = workspace.dataset.mode === 'watch' ? watch : panel;
+  workspace.style.setProperty('--studio-height', reference.getBoundingClientRect().height + 'px');
+};
+const studioObserver = new ResizeObserver(syncStudioHeight);
+studioObserver.observe(panel);
+studioObserver.observe(watch);
 pilotListenPlayer.append(listenMedia);
 listenMedia.controls = true;
 setMode('watch');
