@@ -1236,16 +1236,18 @@ function syncTransport() {
 for (const name of ['loadedmetadata','emptied','play','playing','waiting','canplay','pause','ended','error']) {
   onActiveMedia(name,syncTransport);
 }
-videoMedia.addEventListener('ended', () => {
-  if (activeMode !== 'watch') return;
+function returnDanielToStandby() {
+  if (activeMode !== 'watch' || !videoMedia.hasAttribute('src')) return;
   jumpedToStory = false;
   pendingStart = null;
-  // Detach the completed broadcast so the station standby poster is visible.
-  // The source is restored by prepareWatchVideo() when Play is pressed again.
+  videoMedia.pause();
+  // Daniel's file contains a short silent tail. End the visible broadcast 1.25s
+  // early, then detach it so the station standby poster appears immediately.
   videoMedia.removeAttribute('src');
   videoMedia.load();
   showStory(0);
-});
+}
+videoMedia.addEventListener('ended', returnDanielToStandby);
 function seekBy(seconds) {
   if (!Number.isFinite(watchMedia.duration)) return;
   watchMedia.currentTime = Math.max(playbackStart(),Math.min(playbackEnd(),watchMedia.currentTime + seconds));
@@ -1259,6 +1261,14 @@ onActiveMedia('play', () => {
 });
 onActiveMedia('timeupdate', () => {
   if (activeMode === 'read') return;
+  if (
+    activeMode === 'watch' &&
+    Number.isFinite(videoMedia.duration) &&
+    videoMedia.duration - videoMedia.currentTime <= 1.25
+  ) {
+    returnDanielToStandby();
+    return;
+  }
   const index = Math.max(0,Math.min(stories.length - 1,narrationIndex(watchMedia.currentTime) - 1));
   if (index !== selected) showStory(index);
   updateTranscript();
