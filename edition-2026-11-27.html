@@ -1124,6 +1124,9 @@ for (const name of ['loadedmetadata','emptied','play','pause','ended','error']) 
 videoMedia.addEventListener('ended', () => {
   if (activeMode !== 'watch' || playbackScope !== 'edition') return;
   pendingStart = null;
+  // Detach the completed broadcast so the station standby poster is visible.
+  // playCurrentMedia() restores Jenny's source when Play is pressed again.
+  videoMedia.removeAttribute('src');
   videoMedia.load();
   showStory(0);
 });
