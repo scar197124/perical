@@ -683,7 +683,7 @@ body[data-page="archive"] > .page {
 }
 </style>
 <div id="watch" aria-label="Perical studio">
-<div class="watch-stage"><img id="maya-poster" class="studio" src="assets/newsroom/standby-color-bars.png" width="1672" height="941" alt="Pericle standby screen with TV color bars"><video id="maya-motion" class="studio" playsinline preload="metadata" poster="assets/newsroom/standby-color-bars.png" aria-label="Daniel Reid presents the full edition" src="assets/newsroom/daniel-full-edition.mp4"></video><div id="story-illustration" hidden aria-hidden="true"><img alt=""></div><p id="watch-caption" hidden><span></span></p><button type="button" id="full-exit" aria-label="Exit full view">Exit</button></div>
+<div class="watch-stage"><img id="maya-poster" class="studio" src="assets/newsroom/standby-color-bars.png" width="1672" height="941" alt="Pericle standby screen with TV color bars"><video id="maya-motion" class="studio" playsinline preload="metadata" poster="assets/newsroom/standby-color-bars.png" aria-label="Daniel Reid presents the full edition" src="assets/newsroom/daniel-full-edition.mp4" data-src="assets/newsroom/daniel-full-edition.mp4"></video><div id="story-illustration" hidden aria-hidden="true"><img alt=""></div><p id="watch-caption" hidden><span></span></p><button type="button" id="full-exit" aria-label="Exit full view">Exit</button></div>
   <audio id="watch-media" preload="none" aria-label="Daniel Reid reads the full edition" src="assets/newsroom/daniel-full-edition.mp3" hidden></audio>
   <style id="high-contrast-seek-bar">
 #watch .media-scrub{color:#ffecca;gap:9px}
@@ -1240,6 +1240,9 @@ videoMedia.addEventListener('ended', () => {
   if (activeMode !== 'watch') return;
   jumpedToStory = false;
   pendingStart = null;
+  // Detach the completed broadcast so the station standby poster is visible.
+  // The source is restored by prepareWatchVideo() when Play is pressed again.
+  videoMedia.removeAttribute('src');
   videoMedia.load();
   showStory(0);
 });
@@ -1263,8 +1266,9 @@ onActiveMedia('timeupdate', () => {
 watchBack.addEventListener('click', () => seekBy(-10));
 watchForward.addEventListener('click', () => seekBy(10));
 function prepareWatchVideo() {
-  // Keep Daniel's stable source attached so the browser can buffer ahead and
-  // preserve downloaded ranges when visitors switch between Watch and Listen.
+  // Keep Daniel's stable source attached while playing so the browser can buffer
+  // ahead. After an edition ends, restore it on the next Play request.
+  if (!videoMedia.hasAttribute('src')) videoMedia.src = videoMedia.dataset.src;
   videoMedia.preload = 'auto';
 }
 function playCurrentMedia() {
