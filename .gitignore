@@ -1,0 +1,24 @@
+# Operating-system clutter
+.DS_Store
+Thumbs.db
+
+# Local editor and temporary files
+*.bak
+*.orig
+*.tmp
+*.temp
+*.log
+
+# Local production and render workspaces
+/studio-review/
+/preview/
+/previews/
+/renders/
+/temp/
+/tmp/
+
+# Local package and tool caches
+/.cache/
+/node_modules/
+__pycache__/
+*.pyc
